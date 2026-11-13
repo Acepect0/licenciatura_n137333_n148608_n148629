@@ -8,7 +8,7 @@ Menu Principal do Projeto Final
 
 from colorama import Fore, Back, Style, init
 from jogos import main
-from licenciatura_n137333_n148608_n148629.jogador.jogador import jogadores
+from jogador.jogador import jogadores
 from menu.funcoes_visuais import ecra_cheio, esperar, Tela
 from menu.manutencao import em_manutencao
 from menu.barra_transicao_bem_sucedida import ecra_barra_suc
