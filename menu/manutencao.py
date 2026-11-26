@@ -22,4 +22,4 @@ def em_manutencao():
             t.mostrar()
             off += 1
             if esperar(0.12):
-                break
+                brea

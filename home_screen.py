@@ -21,17 +21,21 @@ def utilizador():
     print("----- Utilizadores -----")
     print("1 - Escolha um utilizador existente          " + Fore.YELLOW + "EM MANUTENÇÃO")
     print("2 - Crie um novo utilizador.         " + Fore.RED + "Apenas TEMPORÁRIO")
+    print("0 - Sair do Menu                     ")
 
     escolha = int(input("Introduza a sua opção: "))
 
     if escolha == 1:  # ligar a jogador/mudar_jogador.py quando estiver pronto
         ecra_barra_mal()
         em_manutencao()
-
-    else:  # ligar a jogador/criar_jogador.py quando estiver pronto
+    elif escolha == 0:
+        sair = True
+        print("Saindo do Menu!")
+        return sair
+    elif escolha == 2:  # ligar a jogador/criar_jogador.py quando estiver pronto
         ecra_barra_suc()
         nome = input("Insira o seu nome: ")
-        return nome
+        return nome  
 
 
 def menu():
@@ -39,10 +43,13 @@ def menu():
 
     statusUtilizador = False
     nome = ""
+    sair = False
     while True:
 
         if statusUtilizador == False:
             nome = utilizador()
+            if sair == True:
+                break
             statusUtilizador = True
 
         print(" ----- ARCADE -----")
