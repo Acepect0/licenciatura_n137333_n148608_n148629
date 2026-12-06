@@ -67,14 +67,8 @@ limpar_consola()
 print(titulos("| JOGO DA FORCA │", "⫘⫘"))
 
 print("")
-print("Bem-vindo(a) ao Jogo da Forca!")
-print("")
-print("O objetivo do jogo é acertar a palavra secreta, sabendo apenas o número de letras que ela tem.")
-print("Para isso, podes tentar adivinhar uma letra de cada vez, mas só podes errar até 10 vezes.") 
-print("Se, a meio da ronda, quiseres arriscar numa só a palavra inteira, podes fazê-lo escrevendo «@» e logo de seguida o teu palpite. No entanto, se o teu palpite estiver errado, perdes imediatamente a ronda.")
-print("")
-print("Boa sorte!")
-print("")
+print("Bem-vindo(a) ao Jogo da Forca!\n")
+print("O objetivo do jogo é acertar a palavra secreta, sabendo apenas o número de letras que ela tem.\nPara isso, podes tentar adivinhar uma letra de cada vez, mas só podes errar até 10 vezes.\nSe, a meio da ronda, quiseres arriscar numa só a palavra inteira, podes fazê-lo escrevendo «@» e logo de seguida o teu palpite. No entanto, se o teu palpite estiver errado, perdes imediatamente a ronda.\nBoa sorte!\n")
 
 #"Botão de COMEÇAR"
 input(titulos("Prima ENTER para começar..."," "))
@@ -107,9 +101,8 @@ while True: #Mantém o jogo a correr até o jogador decidir sair
         print("╰—————————————╯")
         
         
-        print(f"A palavra tem {len(palavra_sorteada)} letras.")
-        print("")
-       
+        print(f"A palavra tem {len(palavra_sorteada)} letras.\n")
+               
         print(mostrar_palavra(palavra_sorteada, letras_certas))
         print(f"Letras usadas: {letras_usadas}")
         print(mensagem)  #Aviso da jogada anterior 
