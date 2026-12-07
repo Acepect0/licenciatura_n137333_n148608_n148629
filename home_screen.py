@@ -71,7 +71,7 @@ def menu():
             em_manutencao()
         elif opcao == 3:
             ecra_barra_suc()
-            main.jogos()  # só entra nos jogos quando o utilizador escolhe 3
+            main.jogos(nome)  # só entra nos jogos quando o utilizador escolhe 3
         elif opcao == 4:
             ecra_barra_mal()
             em_manutencao()

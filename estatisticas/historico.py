@@ -1,4 +1,3 @@
-
 import os #Biblioteca que permite trabalhar com ficheiros e diretórios
 import csv #Biblioteca que permite ler e escrever ficheiros CSV
 from datetime import datetime #Biblioteca que permite obter a data e hora atuais
