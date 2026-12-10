@@ -17,40 +17,41 @@ init(autoreset=True)
 
 
 def utilizador():
-    # A mensagem correspondente á escolha do utilizador
     print("----- Utilizadores -----")
     print("1 - Escolha um utilizador existente          " + Fore.YELLOW + "EM MANUTENÇÃO")
     print("2 - Crie um novo utilizador.         " + Fore.RED + "Apenas TEMPORÁRIO")
-    print("0 - Sair do Menu                     ")
+    print("0 - Sair do Menu")
 
     escolha = int(input("Introduza a sua opção: "))
 
-    if escolha == 1:  # ligar a jogador/mudar_jogador.py quando estiver pronto
+    if escolha == 1:
         ecra_barra_mal()
         em_manutencao()
+        return None
     elif escolha == 0:
-        sair = True
         print("Saindo do Menu!")
-        return sair
-    elif escolha == 2:  # ligar a jogador/criar_jogador.py quando estiver pronto
+        return False
+    elif escolha == 2:
         ecra_barra_suc()
         nome = input("Insira o seu nome: ")
-        return nome  
-
+        return nome
+    else:
+        print("Opção inválida!")
+        return None
 
 def menu():
     """Menu principal. Fica em ciclo até o utilizador escolher Sair."""
 
-    statusUtilizador = False
     nome = ""
-    sair = False
     while True:
-
-        if statusUtilizador == False:
+        if nome == "":
             nome = utilizador()
-            if sair == True:
+
+            if nome is False:
                 break
-            statusUtilizador = True
+
+            if nome is None:
+                continue
 
         print(" ----- ARCADE -----")
         print(f" Olá {nome}")
@@ -66,23 +67,26 @@ def menu():
         if opcao == 1:
             ecra_barra_mal()
             em_manutencao()
+
         elif opcao == 2:
             ecra_barra_mal()
             em_manutencao()
+
         elif opcao == 3:
             ecra_barra_suc()
-            main.jogos()  # só entra nos jogos quando o utilizador escolhe 3
+            main.jogos()
+
         elif opcao == 4:
             ecra_barra_mal()
             em_manutencao()
+
         elif opcao == 5:
             ecra_barra_mal()
             em_manutencao()
-            # ecra_utilizadores()   # mudar de jogador volta ao ecrã de utilizadores Criar menu de utilizadores
+
+        elif opcao == 6:
+            print("Até à próxima!")
+            break
+
         else:
-            print(f"Até à próxima!")
-            break  # sai do ciclo e termina o programa
-
-
-if __name__ == "__main__":
-    menu()
+            print("Opção inválida!")
