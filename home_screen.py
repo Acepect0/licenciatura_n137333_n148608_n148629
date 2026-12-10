@@ -74,7 +74,7 @@ def menu():
 
         elif opcao == 3:
             ecra_barra_suc()
-            main.jogos()
+            main.jogos(nome)
 
         elif opcao == 4:
             ecra_barra_mal()
