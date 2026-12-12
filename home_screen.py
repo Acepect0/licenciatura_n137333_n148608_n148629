@@ -46,10 +46,8 @@ def menu():
     while True:
         if nome == "":
             nome = utilizador()
-
             if nome is False:
                 break
-
             if nome is None:
                 continue
 
@@ -63,30 +61,23 @@ def menu():
         print(" 6 - Sair ")
 
         opcao = int(input("Selecione a opção do Menu que pretende: "))
-
         if opcao == 1:
             ecra_barra_mal()
             em_manutencao()
-
         elif opcao == 2:
             ecra_barra_mal()
             em_manutencao()
-
         elif opcao == 3:
             ecra_barra_suc()
             main.jogos(nome)
-
         elif opcao == 4:
             ecra_barra_mal()
             em_manutencao()
-
         elif opcao == 5:
             ecra_barra_mal()
             em_manutencao()
-
         elif opcao == 6:
             print("Até à próxima!")
             break
-
         else:
             print("Opção inválida!")
