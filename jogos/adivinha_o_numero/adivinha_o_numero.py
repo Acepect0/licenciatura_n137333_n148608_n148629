@@ -95,3 +95,82 @@ class AdivinhaONumero:
         else:
             print("Acertou!")
             self.__acertou = True                                # marca a vitória
+
+    # ---- Partida completa ----
+    def jogar(self):
+        """Ciclo de tentativas até acertar ou esgotar o limite."""
+        print(f"\nO computador escolheu um número entre 1 e {self.__limite}. Tens {MAX_TENTATIVAS} tentativas.")
+        while not self.__acertou and self.__tentativas < MAX_TENTATIVAS:   # continua enquanto não acertou e tem tentativas
+            valor = self.ler_tentativa()
+            self.verificar(valor)
+
+        if not self.__acertou:                                   # saiu do ciclo por esgotar tentativas
+            print(f"Esgotaste as tentativas. O número era {self.__numero_secreto}.")
+
+    # ---- Pontuação ----
+    def calcular_pontuacao(self):
+        """Mais pontos quanto menos tentativas; 0 se perdeu (RF6/RF10)."""
+        if not self.__acertou:
+            return 0
+        return (MAX_TENTATIVAS - self.__tentativas + 1) * self.__multiplicador
+
+
+    # ---- Funções auxiliares do módulo ----
+def escolher_dificuldade():
+    """Mostra as dificuldades e devolve (limite, multiplicador) da escolhida."""
+    print("\nDificuldade:")
+    for opcao in DIFICULDADES:                                   # percorre as chaves 1, 2, 3
+        nome, limite, _ = DIFICULDADES[opcao]                    # desempacota o tuplo (o _ ignora o multiplicador)
+        print(f"  {opcao} - {nome} (1 a {limite})")
+
+    while True:                                                  # repete até a escolha ser válida
+        try:
+            escolha = int(input("Escolha a dificuldade: "))
+        except ValueError:
+            print("Introduza um número.")
+            continue
+        if escolha in DIFICULDADES:                              # só aceita 1, 2 ou 3
+            _, limite, multiplicador = DIFICULDADES[escolha]
+            return limite, multiplicador
+        print("Opção inválida.")
+
+
+def perguntar_repetir():
+    """Pergunta se quer jogar outra vez. Devolve True (s) ou False (n), validado."""
+    while True:                                                  # repete até responder s ou n
+        resposta = input("\nJogar outra vez? (s/n): ").strip().lower()
+        if resposta == "s":
+            return True
+        elif resposta == "n":
+            return False
+        print("Responda apenas com s ou n.")
+
+
+def play():
+    """
+    Ponto de entrada chamado pela plataforma (RF5).
+    Corre uma ou mais partidas e devolve a pontuação da última.
+    """
+    print("\n=== ADIVINHA O NÚMERO ===")
+    pontuacao = 0                                                # valor devolvido no fim
+    continuar = True                                             # controla o ciclo de partidas
+
+    while continuar:                                             # uma volta = uma partida
+        limite, multiplicador = escolher_dificuldade()          # 1. dificuldade
+        partida = AdivinhaONumero(limite, multiplicador)         # 2. partida nova (número secreto novo)
+        partida.jogar()                                          # 3. ciclo de tentativas
+        pontuacao = partida.calcular_pontuacao()                 # 4. pontuação desta partida
+
+        print(f"\n{partida}")                                    # resumo via __str__
+        print(f"Pontuação: {pontuacao}")
+
+        continuar = perguntar_repetir()                          # 5. jogar outra vez ou sair?
+
+    print("A voltar ao menu...")
+    return pontuacao                                            # a plataforma regista isto no histórico
+
+
+# ---- Teste isolado do módulo ----
+if __name__ == "__main__":
+    print(get_instructions())
+    play()
