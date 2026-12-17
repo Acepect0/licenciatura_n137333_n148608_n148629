@@ -60,30 +60,55 @@ def limpar_consola():
     else: #Para Mac ou Linux
         subprocess.run(["clear"])
 
+#FUNÇÃO QUE DEVOLVE O NOME DO JOGO
+def nome_do_jogo():
+    return "Jogo da Forca"
 
-###  ECRÃ INICIAL ###
-limpar_consola()
+#FUNÇÃO QUE DEVOLVE AS INSTRUÇÕES DO JOGO
+def instrucoes():
+    return (
+        "O objetivo do jogo é acertar a palavra secreta, sabendo apenas o número de letras que ela tem.\n"
+        "Para isso, podes tentar adivinhar uma letra de cada vez, mas só podes errar até 10 vezes.\n"
+        "Se quiseres arriscar a palavra inteira, escreve «@» seguido do teu palpite.\n\n"
+        "PONTUAÇÕES:\n"
+        "O jogo inicia com 100 pontos.\n"
+        "Por cada letra errada, descontam-se -10 pontos.\n\n"
+        "Ao arriscar corretamente quando faltam menos de 3 letras: NÃO recebes uma pontuação extra.\n"
+        "Ao arriscar corretamente quando falta mais de metade das letras e pelo menos 3: +50 pontos adicionais.\n"
+        "Ao arriscar corretamente quando faltam pelo menos 3 letras, mas não mais de metade: +25 pontos adicionais.\n"
+        "Se arriscares incorretamente, perdes metade da tua pontuação até então obtida e a partida termina.\n"
+        "Se atingires o limite de erros, terminas com 0 pontos.\n\n"
+        "Boa sorte!\n"
+    )
 
-print(titulos("| JOGO DA FORCA │", "⫘⫘"))
+#FUNÇÃO DO ECRÃ INICIAL DO JOGO
+def ecra_inicial():
+    limpar_consola()
 
-print("")
-print("Bem-vindo(a) ao Jogo da Forca!")
-print("")
-print("O objetivo do jogo é acertar a palavra secreta, sabendo apenas o número de letras que ela tem.")
-print("Para isso, podes tentar adivinhar uma letra de cada vez, mas só podes errar até 10 vezes.") 
-print("Se, a meio da ronda, quiseres arriscar numa só a palavra inteira, podes fazê-lo escrevendo «@» e logo de seguida o teu palpite. No entanto, se o teu palpite estiver errado, perdes imediatamente a ronda.")
-print("")
-print("Boa sorte!")
-print("")
+    print(titulos("| JOGO DA FORCA │", "⫘⫘"))
 
-#"Botão de COMEÇAR"
-input(titulos("Prima ENTER para começar..."," "))
+    print("")
+    print("Bem-vindo(a) ao Jogo da Forca!\n")
+    print(instrucoes())
 
+    #"Botão de COMEÇAR"
+    input(titulos("Prima ENTER para começar..."," "))
+
+#FUNÇÃO QUE PERGUNTA SE O JOGADOR PRETENDE JOGAR NOVAMENTE
+def jogar_novamente():
+
+    continuar = input("Para jogar novamente, prime ENTER ou escreve «Sair» para saíres do jogo: ").lower().strip()
+
+    if continuar == "sair" or continuar == "s":
+        return False
+
+    else:
+        return True
 
 ###  PROGRAMA PRINCIPAL  ###
 
-while True: #Mantém o jogo a correr até o jogador decidir sair
-    palavra_sorteada = sortear_palavra()
+def jogar():
+    palavra_sorteada = sortear_palavra() #Sorteia a palavra secreta
 
     #VARIÁVEIS DO JOGO
     MAXIMO_DE_ERROS = 9            #Número máximo de erros 
@@ -92,6 +117,7 @@ while True: #Mantém o jogo a correr até o jogador decidir sair
     letras_usadas = []             #Todas as letras já tentadas (certas e erradas)
     mensagem = ""                  #Aviso a mostrar ao jogador 
     venceu = False                 #=True quando o jogador ganha
+    pontuacao = 100                #Pontuação inicial do jogador
 
 
     #CICLO PRINCIPAL DO JOGO
@@ -105,11 +131,11 @@ while True: #Mantém o jogo a correr até o jogador decidir sair
         print("╭—————————————╮")
         print(f"| Erros: {erros + 1}/10 |")
         print("╰—————————————╯")
+        print(f"Pontuação: {pontuacao} pontos")
         
         
-        print(f"A palavra tem {len(palavra_sorteada)} letras.")
-        print("")
-       
+        print(f"A palavra tem {len(palavra_sorteada.replace('-', ''))} letras.\n")
+               
         print(mostrar_palavra(palavra_sorteada, letras_certas))
         print(f"Letras usadas: {letras_usadas}")
         print(mensagem)  #Aviso da jogada anterior 
@@ -126,9 +152,23 @@ while True: #Mantém o jogo a correr até o jogador decidir sair
                 mensagem = "➤ Hmmm... Escreve o teu palpite OU tenta novamente uma letra. "
 
             elif palpite == sem_acentos(palavra_sorteada):
+                #Calcular o número de letras da palavra e as que faltam descobrir
+                total_letras = len(palavra_sorteada.replace("-","")) #Substitui o hífen por nada, para não contar como letra
+                letras_por_descobrir = mostrar_palavra(palavra_sorteada, letras_certas).count("_") #Conta quantos "_" existem na palavra mostrada, ou seja, quantas letras ainda faltam descobrir
+
+                if letras_por_descobrir < 3:
+                    pontuacao = pontuacao
+
+                elif letras_por_descobrir > total_letras / 2:
+                    pontuacao = pontuacao + 50
+
+                else:
+                    pontuacao = pontuacao + 25
+
                 venceu = True
             
             else:
+                pontuacao = pontuacao // 2
                 erros = MAXIMO_DE_ERROS
           
         # VERIFICAÇÃO DA LETRA
@@ -150,6 +190,7 @@ while True: #Mantém o jogo a correr até o jogador decidir sair
 
             else:
                 erros = erros + 1
+                pontuacao = pontuacao - 10
                 mensagem = "✘ Errado..."
 
 
@@ -174,7 +215,18 @@ while True: #Mantém o jogo a correr até o jogador decidir sair
         print(titulos(f"A palavra era [{palavra_sorteada}]", " "))
        
     print("")
-    continuar = input("Para jogar novamente, prime ENTER ou escreve «Sair» para saíres do jogo: ").lower().strip()
+    print(titulos(f"Pontuação final: {pontuacao} pontos", " "))
 
-    if continuar == "sair" or continuar == "s":
-        break
+    return pontuacao
+
+#EXECUÇÃO INDEPENDENTE DO JOGO
+if __name__ == "__main__":
+
+    ecra_inicial()
+
+    while True:
+
+        jogar()
+
+        if not jogar_novamente():
+            break
