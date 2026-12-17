@@ -46,3 +46,52 @@ def get_instructions():
     Fórmula: (10 - tentativas usadas + 1) x multiplicador da dificuldade (Fácil x1, Médio x2, Difícil x3).
     Se perder, a pontuação é 0.
     """
+
+class AdivinhaONumero:
+    """Representa uma partida: número secreto, intervalo, tentativas e resultado."""
+
+    def __init__(self, limite, multiplicador):
+        self.__limite = limite                                   # maior número possível (intervalo 1..limite)
+        self.__multiplicador = multiplicador                     # fator de pontos da dificuldade
+        self.__numero_secreto = random.randint(1, limite)        # número a descobrir (novo em cada partida)
+        self.__tentativas = 0                                    # contador de tentativas válidas
+        self.__acertou = False                                   # passa a True quando descobre o número
+
+# ---- Getters (métodos de acesso pedidos na secção 4 do enunciado) ----
+    def get_tentativas(self):
+        return self.__tentativas
+
+    def get_acertou(self):
+        return self.__acertou
+
+    def __str__(self):
+        """Resumo da partida (usado no ecrã final)."""
+        return f"Número secreto: {self.__numero_secreto} | Tentativas: {self.__tentativas}/{MAX_TENTATIVAS}"
+
+    # ---- Entrada do jogador ----
+    def ler_tentativa(self):
+        """Pede um número e só devolve quando for inteiro E estiver no intervalo."""
+        while True:                                              # repete até o input ser válido
+            try:
+                valor = int(input(f"Tentativa {self.__tentativas + 1}/{MAX_TENTATIVAS} (1 a {self.__limite}): "))
+            except ValueError:                                   # letras ou vazio -> não rebenta (aula 5)
+                print("Tem de introduzir um número inteiro.")
+                continue                                         # volta a pedir
+
+            if valor < 1 or valor > self.__limite:               # fora do intervalo -> rejeita (RF10)
+                print(f"O número tem de estar entre 1 e {self.__limite}.")
+                continue
+
+            return valor
+
+     # ---- Lógica de uma tentativa ----
+    def verificar(self, valor):
+        """Compara com o número secreto, dá a pista e conta a tentativa."""
+        self.__tentativas += 1                                   # só conta tentativas válidas
+        if valor < self.__numero_secreto:
+            print("O número secreto é MAIOR.")
+        elif valor > self.__numero_secreto:
+            print("O número secreto é MENOR.")
+        else:
+            print("Acertou!")
+            self.__acertou = True                                # marca a vitória
