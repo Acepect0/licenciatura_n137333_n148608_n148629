@@ -1,11 +1,12 @@
 # from adivinha_o_numero import adivinha_o_numero
 # from jogos.pedra_papel_tesoura import pedra_papel_tesoura
-from jogos import jogo_da_forca
-from estatisticas.historico import guardar_partida
-from menu.funcoes_visuais import ecra_cheio, esperar, tela
-from menu.manutencao import em_manutencao
-from menu.barra_transicao_bem_sucedida import ecra_barra_suc
-from menu.barra_transicao_mal_sucedida import ecra_barra_mal
+from src.jogos import jogo_da_forca
+from src.estatisticas.historico import guardar_partida
+from menu.funcoes_visuais import ecra_cheio
+from src.menu.funcoes_visuais import esperar, tela
+from src.menu.manutencao import em_manutencao
+from src.menu.barra_transicao_bem_sucedida import ecra_barra_suc
+from src.menu.barra_transicao_mal_sucedida import ecra_barra_mal
 
 def match_case(opcao, jogador):
     match opcao:

@@ -1,5 +1,5 @@
 from colorama import Fore, Style, Back
-from jogos.match_case import match_case
+from src.jogos.match_case import match_case
 import shutil
 
 largura = shutil.get_terminal_size().columns
