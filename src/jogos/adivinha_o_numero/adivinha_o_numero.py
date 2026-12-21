@@ -6,6 +6,8 @@ Interface comum da plataforma (RF9): get_name(), get_instructions(), play()
 
 import random   # biblioteca padrão: gera o número secreto ao acaso
 
+from func_util import ler_inteiro, titulo
+
 # ---- Constantes (maiúsculas = valores fixos, aula 2) ----
 MAX_TENTATIVAS = 10                                  # limite de tentativas por partida (condição de derrota)
 DIFICULDADES = {                                     # dicionário: opção -> (nome, limite superior, multiplicador de pontos)
@@ -22,8 +24,6 @@ def get_name():
 
 def get_instructions():
     return """
-    ========================== INSTRUÇÃO DO ADIVINHA O NÚMERO ==========================
-
     OBJETIVO:
     Adivinhar o número escolhido pelo computador aleatóriamente.
 

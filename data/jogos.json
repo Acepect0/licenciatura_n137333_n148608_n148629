@@ -1,0 +1,26 @@
+[
+    {
+        "id": "adivinha",
+        "nome": "Adivinha o número",
+        "descricao": "Adivinha o número escolhido pelo computador em 10 tentativas",
+        "modulo": "adivinha_o_numero"
+    },
+    {
+        "id": "ppt",
+        "nome": "Pedra, Papel ou Tesoura",
+        "descricao": "Chega ás 3 vitórias antes do computador.",
+        "modulo": "pedra_papel_tesoura"
+    },
+    {
+        "id": "forca",
+        "nome": "Jogo da Forca",
+        "descricao": "Descobrir a palavra letra a letra ou inteira",
+        "modulo": "jogo_da_forca"
+    },
+    {
+        "id": "wordle",
+        "nome": "Wordle",
+        "descricao": "Descobre a palavra de 5 letras em 6 tentativas",
+        "modulo": "wordle"
+    }
+]
