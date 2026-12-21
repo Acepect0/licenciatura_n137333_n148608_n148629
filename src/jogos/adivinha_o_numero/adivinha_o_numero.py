@@ -149,26 +149,23 @@ def perguntar_repetir():
 def play():
     """
     Ponto de entrada chamado pela plataforma (RF5).
-    Corre uma ou mais partidas e devolve a pontuação da última.
+    Joga UMA partida e devolve (pontuacao, resultado, detalhes).
+    É o main.py que pergunta se o jogador quer jogar outra vez.
     """
-    print("\n=== ADIVINHA O NÚMERO ===")
-    pontuacao = 0                                                # valor devolvido no fim
-    continuar = True                                             # controla o ciclo de partidas
+    titulo("ADIVINHA O NÚMERO")
+    limite, multiplicador = escolher_dificuldade()          # 1. dificuldade
+    partida = AdivinhaONumero(limite, multiplicador)         # 2. partida nova (número secreto novo)
+    partida.jogar()                                          # 3. ciclo de tentativas
+    pontuacao = partida.calcular_pontuacao()                 # 4. pontuação desta partida
 
-    while continuar:                                             # uma volta = uma partida
-        limite, multiplicador = escolher_dificuldade()          # 1. dificuldade
-        partida = AdivinhaONumero(limite, multiplicador)         # 2. partida nova (número secreto novo)
-        partida.jogar()                                          # 3. ciclo de tentativas
-        pontuacao = partida.calcular_pontuacao()                 # 4. pontuação desta partida
+    print(f"\n{partida}")                                    # resumo via __str__
 
-        print(f"\n{partida}")                                    # resumo via __str__
-        print(f"Pontuação: {pontuacao}")
+    if partida.get_acertou():                                # 5. resultado para o histórico
+        resultado = "Vitória"
+    else:
+        resultado = "Derrota"
 
-        continuar = perguntar_repetir()                          # 5. jogar outra vez ou sair?
-
-    print("A voltar ao menu...")
-    return pontuacao                                            # a plataforma regista isto no histórico
-
+    return pontuacao, resultado, str(partida)                # detalhes: número secreto e tentativas
 
 # ---- Teste isolado do módulo ----
 if __name__ == "__main__":

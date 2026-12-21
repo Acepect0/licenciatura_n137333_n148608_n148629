@@ -111,7 +111,7 @@ def calcular_pontuacao(tentativas_usadas):
 def escolher_palavra():
     """Sorteia uma palavra válida do ficheiro, ou devolve None se não houver."""
     validas = []
-    for palavra in ler_palavras("wordle_words.txt"):
+    for palavra in ler_palavras("wordle_palavras.txt"):
         palavra = sem_acentos(palavra)
         if len(palavra) == LETRAS and palavra.isalpha():
             validas.append(palavra)
