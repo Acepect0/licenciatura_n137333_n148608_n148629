@@ -1,0 +1,100 @@
+# Pedra, Papel ou Tesoura
+# Regra de fim de partida: ganha quem chegar primeiro a 3 vitórias.
+
+import random  # necessário para o computador escolher ao acaso
+from func_util import VERDE, VERMELHO, colorir, titulo
+
+VITORIAS_PARA_GANHAR = 3   # constante (nome em maiúsculas)
+PONTOS_POR_VITORIA = 10
+PONTOS_POR_EMPATE = 3
+OPCOES = ["pedra", "papel", "tesoura"]
+
+
+# ---- Funções exigidas pela plataforma ----
+def get_name():
+    """Devolve o nome do jogo (usado no menu e no histórico)."""
+    return "Pedra, Papel ou Tesoura"
+
+
+def get_instructions():
+    """Devolve o texto com as instruções do jogo."""
+    return (f"Objetivo: ser o primeiro a chegar a {VITORIAS_PARA_GANHAR} vitórias.\n"
+            "Regras: Pedra vence Tesoura | Tesoura vence Papel | Papel vence Pedra\n"
+            "Opções: pedra | papel | tesoura | sair (para desistir)\n"
+            f"Pontuação: {PONTOS_POR_VITORIA} por vitória + {PONTOS_POR_EMPATE} por empate")
+
+
+# ---- Funções auxiliares ----
+def pedir_escolha():
+    """Pede a jogada até ser válida. Devolve 'pedra', 'papel', 'tesoura' ou 'sair'."""
+    while True:
+        escolha = input("A sua escolha (pedra/papel/tesoura, sair para desistir): ").strip().lower()
+        if escolha == "sair" or escolha in OPCOES:
+            return escolha
+        print("Opção inválida. Escreva pedra, papel ou tesoura.")
+
+
+def vencedor_ronda(jogador, computador):
+    """Devolve 'empate', 'jogador' ou 'computador'."""
+    if jogador == computador:
+        return "empate"
+    if (jogador == "pedra" and computador == "tesoura") or \
+       (jogador == "tesoura" and computador == "papel") or \
+       (jogador == "papel" and computador == "pedra"):
+        return "jogador"
+    return "computador"
+
+
+def calcular_pontuacao(vitorias, empates):
+    """Aplica a fórmula: vitórias x 10 + empates x 3."""
+    return vitorias * PONTOS_POR_VITORIA + empates * PONTOS_POR_EMPATE
+
+
+# ---- Ponto de entrada chamado pela plataforma ----
+def play():
+    """
+    Joga UMA partida e devolve (pontuacao, resultado, detalhes).
+    É o main.py que pergunta se o jogador quer jogar outra vez.
+    """
+    titulo("PEDRA, PAPEL OU TESOURA")
+
+    vitorias_jogador = 0
+    vitorias_computador = 0
+    empates = 0
+    ronda = 0
+
+    while vitorias_jogador < VITORIAS_PARA_GANHAR and vitorias_computador < VITORIAS_PARA_GANHAR:
+        ronda += 1
+        print(f"\nRonda {ronda} ---")
+        print(f"Vitórias do jogador: {vitorias_jogador} | "
+              f"Vitórias do computador: {vitorias_computador} | Empates: {empates}")
+
+        escolha_jogador = pedir_escolha()
+        if escolha_jogador == "sair":
+            print("Desistiu da partida.")
+            detalhes = f"{vitorias_jogador}-{vitorias_computador}, desistiu na ronda {ronda}"
+            return 0, "Desistência", detalhes
+
+        escolha_computador = random.choice(OPCOES)
+        print(f"Você: {escolha_jogador}  |  Computador: {escolha_computador}")
+
+        quem_ganhou = vencedor_ronda(escolha_jogador, escolha_computador)
+        if quem_ganhou == "empate":
+            print("Empate!")
+            empates += 1
+        elif quem_ganhou == "jogador":
+            print(colorir("Ganhou a ronda!", VERDE))
+            vitorias_jogador += 1
+        else:
+            print(colorir("Perdeu. O computador venceu a ronda!", VERMELHO))
+            vitorias_computador += 1
+
+    pontuacao = calcular_pontuacao(vitorias_jogador, empates)
+    detalhes = f"{vitorias_jogador}-{vitorias_computador}, {empates} empates, {ronda} rondas"
+
+    if vitorias_jogador == VITORIAS_PARA_GANHAR:
+        print("\n" + colorir("Parabéns, venceu a partida!", VERDE))
+        return pontuacao, "Vitória", detalhes
+
+    print("\n" + colorir("O computador venceu a partida.", VERMELHO))
+    return pontuacao, "Derrota", detalhes
