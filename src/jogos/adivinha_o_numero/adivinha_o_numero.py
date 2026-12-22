@@ -7,6 +7,7 @@ Interface comum da plataforma (RF9): get_name(), get_instructions(), play()
 import random   # biblioteca padrão: gera o número secreto ao acaso
 
 from func_util import ler_inteiro, titulo
+from func_util import novo_ecra
 
 # ---- Constantes (maiúsculas = valores fixos, aula 2) ----
 MAX_TENTATIVAS = 10                                  # limite de tentativas por partida (condição de derrota)
@@ -69,22 +70,11 @@ class AdivinhaONumero:
         return f"Número secreto: {self.__numero_secreto} | Tentativas: {self.__tentativas}/{MAX_TENTATIVAS}"
 
     # ---- Entrada do jogador ----
-    def ler_tentativa(self):
-        """Pede um número e só devolve quando for inteiro E estiver no intervalo."""
-        while True:                                              # repete até o input ser válido
-            try:
-                valor = int(input(f"Tentativa {self.__tentativas + 1}/{MAX_TENTATIVAS} (1 a {self.__limite}): "))
-            except ValueError:                                   # letras ou vazio -> não rebenta (aula 5)
-                print("Tem de introduzir um número inteiro.")
-                continue                                         # volta a pedir
-
-            if valor < 1 or valor > self.__limite:               # fora do intervalo -> rejeita (RF10)
-                print(f"O número tem de estar entre 1 e {self.__limite}.")
-                continue
-
-            return valor
-
-     # ---- Lógica de uma tentativa ----
+    def ler_tentativa(self, numeros_tentados):
+        """Pede um número válido ou permite desistir com 0."""
+        return ler_inteiro(f"Tentativa {self.__tentativas + 1}/{MAX_TENTATIVAS} (1 a {self.__limite}, 0 para sair): ",0,self.__limite,numeros_tentados)
+    
+    # ---- Lógica de uma tentativa ----
     def verificar(self, valor):
         """Compara com o número secreto, dá a pista e conta a tentativa."""
         self.__tentativas += 1                                   # só conta tentativas válidas
@@ -98,14 +88,29 @@ class AdivinhaONumero:
 
     # ---- Partida completa ----
     def jogar(self):
-        """Ciclo de tentativas até acertar ou esgotar o limite."""
+        """Ciclo de tentativas até acertar, perder ou desistir."""
+        numeros_tentados = set()
+
         print(f"\nO computador escolheu um número entre 1 e {self.__limite}. Tens {MAX_TENTATIVAS} tentativas.")
-        while not self.__acertou and self.__tentativas < MAX_TENTATIVAS:   # continua enquanto não acertou e tem tentativas
-            valor = self.ler_tentativa()
+
+        while not self.__acertou and self.__tentativas < MAX_TENTATIVAS:
+            if self.__tentativas > 0:
+                print()
+
+            valor = self.ler_tentativa(numeros_tentados)
+
+            if valor == 0:
+                if self.__tentativas == 0:
+                    return "cancelada"
+                return "desistencia"
+
+            numeros_tentados.add(valor)
             self.verificar(valor)
 
-        if not self.__acertou:                                   # saiu do ciclo por esgotar tentativas
+        if not self.__acertou:
             print(f"Esgotaste as tentativas. O número era {self.__numero_secreto}.")
+
+        return "terminada"
 
     # ---- Pontuação ----
     def calcular_pontuacao(self):
@@ -117,22 +122,23 @@ class AdivinhaONumero:
 
     # ---- Funções auxiliares do módulo ----
 def escolher_dificuldade():
-    """Mostra as dificuldades e devolve (limite, multiplicador) da escolhida."""
-    print("\nDificuldade:")
-    for opcao in DIFICULDADES:                                   # percorre as chaves 1, 2, 3
-        nome, limite, _ = DIFICULDADES[opcao]                    # desempacota o tuplo (o _ ignora o multiplicador)
-        print(f"  {opcao} - {nome} (1 a {limite})")
+    """Mostra as dificuldades e devolve (limite, multiplicador) da escolhida"""
+    print("Dificuldade:")
 
-    while True:                                                  # repete até a escolha ser válida
-        try:
-            escolha = int(input("Escolha a dificuldade: "))
-        except ValueError:
-            print("Introduza um número.")
-            continue
-        if escolha in DIFICULDADES:                              # só aceita 1, 2 ou 3
-            _, limite, multiplicador = DIFICULDADES[escolha]
-            return limite, multiplicador
-        print("Opção inválida.")
+    for opcao in DIFICULDADES:
+        nome, limite, _ = DIFICULDADES[opcao]
+        print(f"{opcao} - {nome} (1 a {limite})")
+
+    print("0 - Voltar atrás")
+
+    print()
+    escolha = ler_inteiro("Escolha a dificuldade: ", 0, 3)
+
+    if escolha == 0:
+        return None
+
+    _, limite, multiplicador = DIFICULDADES[escolha]
+    return limite, multiplicador
 
 
 def perguntar_repetir():
@@ -152,20 +158,32 @@ def play():
     Joga UMA partida e devolve (pontuacao, resultado, detalhes).
     É o main.py que pergunta se o jogador quer jogar outra vez.
     """
-    titulo("ADIVINHA O NÚMERO")
-    limite, multiplicador = escolher_dificuldade()          # 1. dificuldade
+    novo_ecra("ADIVINHA O NÚMERO")
+    escolha = escolher_dificuldade()
+    if escolha is None:
+        return None
+    limite, multiplicador = escolha
     partida = AdivinhaONumero(limite, multiplicador)         # 2. partida nova (número secreto novo)
-    partida.jogar()                                          # 3. ciclo de tentativas
-    pontuacao = partida.calcular_pontuacao()                 # 4. pontuação desta partida
+    novo_ecra("ADIVINHA O NÚMERO")
+    estado = partida.jogar()
 
-    print(f"\n{partida}")                                    # resumo via __str__
+    if estado == "cancelada":
+        return None
 
-    if partida.get_acertou():                                # 5. resultado para o histórico
-        resultado = "Vitória"
+    if estado == "desistencia":
+        pontuacao = 0
+        resultado = "Desistência"
     else:
-        resultado = "Derrota"
+        pontuacao = partida.calcular_pontuacao()
 
-    return pontuacao, resultado, str(partida)                # detalhes: número secreto e tentativas
+        if partida.get_acertou():
+            resultado = "Vitória"
+        else:
+            resultado = "Derrota"
+
+    print(f"\n{partida}")
+
+    return pontuacao, resultado, str(partida)
 
 # ---- Teste isolado do módulo ----
 if __name__ == "__main__":

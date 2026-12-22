@@ -21,22 +21,36 @@ def get_name():
 
 #FUNÇÃO QUE DEVOLVE AS INSTRUÇÕES DO JOGO
 def get_instructions():
-    return (
-        "O objetivo do jogo é acertar a palavra secreta, sabendo apenas o número de letras que ela tem.\n"
-        f"Para isso, podes tentar adivinhar uma letra de cada vez, mas só podes errar até {MAXIMO_DE_ERROS} vezes.\n"
-        "Letras repetidas não contam como erro e os acentos são ignorados.\n"
-        "Se quiseres arriscar a palavra inteira, escreve «@» seguido do teu palpite.\n"
-        "Para desistir, escreve 0.\n\n"
-        "PONTUAÇÕES:\n"
-        f"O jogo inicia com {PONTOS_INICIAIS} pontos.\n"
-        "Por cada letra errada, descontam-se 10 pontos.\n\n"
-        "Ao arriscar corretamente quando faltam menos de 3 letras: NÃO recebes uma pontuação extra.\n"
-        "Ao arriscar corretamente quando falta mais de metade das letras e pelo menos 3: +50 pontos adicionais.\n"
-        "Ao arriscar corretamente quando faltam pelo menos 3 letras, mas não mais de metade: +25 pontos adicionais.\n"
-        "Se arriscares incorretamente, perdes metade da tua pontuação até então obtida e a partida termina.\n"
-        "Se desistires, terminas com 0 pontos.\n\n"
-        "Boa sorte!\n"
-    )
+    """Devolve as instruções do Jogo da Forca."""
+    return f"""
+    OBJETIVO:
+    Descobrir a palavra secreta, conhecendo apenas o número de letras.
+
+    REGRAS:
+    Podes tentar adivinhar uma letra de cada vez, com um limite de {MAXIMO_DE_ERROS} erros.
+    As letras corretas são reveladas nas respetivas posições.
+    Letras repetidas não contam como erro e os acentos são ignorados.
+
+    FORMA DE INTERAÇÃO:
+    Escreve uma letra para tentar descobri-la.
+    Escreve @ seguido da palavra completa para arriscar.
+    Escreve 0 para desistir da partida.
+
+    CONDIÇÃO DE VITÓRIA / DERROTA:
+    Vences ao descobrir todas as letras ou ao arriscar corretamente a palavra.
+    Perdes ao atingir os {MAXIMO_DE_ERROS} erros ou ao arriscar incorretamente a palavra.
+
+    PONTUAÇÃO:
+    Começas com {PONTOS_INICIAIS} pontos. Cada letra errada desconta 10 pontos.
+
+    Ao arriscar corretamente a palavra, recebes:
+    - 50 pontos extra, se faltar mais de metade das letras (e pelo menos 3);
+    - 25 pontos extra, se faltarem pelo menos 3 letras, mas não mais de metade;
+    - 0 pontos extra, se faltarem menos de 3 letras.
+
+    Se arriscares incorretamente, perdes metade dos pontos e a partida termina.
+    Se atingires o limite de erros ou desistires, terminas com 0 pontos.
+    """
 
 
 #FUNÇÃO QUE MOSTRA A PALAVRA COM OS ESPAÇOS E LETRAS ACERTADAS
@@ -71,7 +85,7 @@ def play():
     palavras = ler_palavras(FICHEIRO_PALAVRAS)     #Vai buscar a lista de palavras ao ficheiro da pasta data
     if len(palavras) == 0:                         #Se a lista estiver vazia, não é possível jogar
         mostrar_erro(f"O ficheiro data/{FICHEIRO_PALAVRAS} não existe ou está vazio.")
-        return None                                #Diz ao main.py que não houve partida
+        return pontuacao, resultado, f"{palavra}, {erros} erros"                              #Diz ao main.py que não houve partida
 
     palavra = random.choice(palavras)              #Sorteia a palavra secreta
 
@@ -100,10 +114,13 @@ def play():
         #Lê a jogada: sem espaços nas pontas (strip), em minúsculas (lower) e sem acentos
         entrada = sem_acentos(input("Indica uma letra (@palavra para arriscar, 0 para desistir): ").strip().lower())
 
-        if entrada == "0":                         #Se o jogador escrever 0, desiste
+        if entrada == "0":
+            if len(letras_usadas) == 0:
+                return None
+
             print(colorir(f"\nDesististe. A palavra era [{palavra}]", AMARELO))
             return 0, "Desistência", palavra
-
+        
         elif entrada.startswith("@"):              #Se começar por @, o jogador está a arriscar a palavra inteira
             palpite = entrada.replace("@", "", 1).replace(" ", "") #Remove espaços caso o jogador escreva "@ palavra" ou "@pal avra"
             if palpite == "":

@@ -83,8 +83,10 @@ def guardar_partida(caminho, partida):
             csv.writer(ficheiro).writerow([partida.get_id(), partida.get_jogo(), partida.get_data(),
                                            partida.get_jogador(), partida.get_pontuacao(),
                                            partida.get_resultado(), partida.get_detalhes()])
+        return True    
     except OSError:
         avisar("Não foi possível guardar a partida em partidas.csv.")
+        return False
 
 
 def proximo_id(partidas):
@@ -130,3 +132,30 @@ def mostrar_partidas(partidas):
     for partida in ordenar_partidas(partidas):
         cor = CORES_RESULTADO.get(partida.get_resultado(), NORMAL)
         print(colorir(partida, cor))
+
+def guardar_partidas(caminho, partidas):
+    """Guarda todas as partidas, substituindo o histórico anterior"""
+    temporario = caminho + ".tmp"
+
+    try:
+        with open(temporario, "w", encoding="utf-8", newline="") as ficheiro:
+            escritor = csv.writer(ficheiro)
+            escritor.writerow(CABECALHO)
+
+            for partida in partidas:
+                escritor.writerow([
+                    partida.get_id(),
+                    partida.get_jogo(),
+                    partida.get_data(),
+                    partida.get_jogador(),
+                    partida.get_pontuacao(),
+                    partida.get_resultado(),
+                    partida.get_detalhes()
+                ])
+
+        os.replace(temporario, caminho)
+        return True
+
+    except OSError:
+        avisar("Não foi possível atualizar o histórico de partidas.")
+        return False

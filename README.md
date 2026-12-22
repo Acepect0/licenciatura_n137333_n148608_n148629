@@ -10,7 +10,7 @@ numa plataforma comum, com gestão de jogadores, histórico, estatisticas e rank
 Para executar a aplicação no terminal, insira:
 
 ```
-python home_screen.py
+python src/main.py
 ```
 
 ## Jogos
