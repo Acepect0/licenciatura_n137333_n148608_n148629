@@ -17,21 +17,57 @@ def get_name():
 
 
 def get_instructions():
-    """Devolve o texto com as instruções do jogo."""
-    return (f"Objetivo: ser o primeiro a chegar a {VITORIAS_PARA_GANHAR} vitórias.\n"
-            "Regras: Pedra vence Tesoura | Tesoura vence Papel | Papel vence Pedra\n"
-            "Opções: pedra | papel | tesoura | sair (para desistir)\n"
-            f"Pontuação: {PONTOS_POR_VITORIA} por vitória + {PONTOS_POR_EMPATE} por empate")
+    """Devolve as instruções do Pedra, Papel ou Tesoura."""
+    return f"""
+    OBJETIVO:
+    Ser o primeiro a alcançar {VITORIAS_PARA_GANHAR} vitórias contra o computador.
+
+    REGRAS:
+    Em cada ronda, o jogador e o computador escolhem uma das três opções:
+    - Pedra (vence Tesoura);
+    - Tesoura (vence Papel);
+    - Papel (vence Pedra).
+
+    Se ambos escolherem a mesma opção, a ronda termina empatada.
+
+    FORMA DE INTERAÇÃO:
+    Escreve pedra, papel ou tesoura para realizar a tua jogada.
+    Escreve sair para desistir da partida.
+
+    CONDIÇÃO DE VITÓRIA / DERROTA:
+    Vences ao alcançar {VITORIAS_PARA_GANHAR} vitórias antes do computador.
+    Perdes se o computador alcançar {VITORIAS_PARA_GANHAR} vitórias primeiro.
+    Os empates não contam como vitórias.
+
+    PONTUAÇÃO:
+    Recebes {PONTOS_POR_VITORIA} pontos por cada ronda ganha e {PONTOS_POR_EMPATE} pontos por cada empate.
+    A pontuação é acumulada durante a partida, mesmo em caso de derrota.
+    Se desistires, terminas com 0 pontos.
+    """
 
 
 # ---- Funções auxiliares ----
 def pedir_escolha():
-    """Pede a jogada até ser válida. Devolve 'pedra', 'papel', 'tesoura' ou 'sair'."""
+    """Pede a jogada até ser válida. Devolve 'pedra', 'papel', 'tesoura' ou 'sair'"""
+    mensagem = "A sua escolha (pedra/papel/tesoura OU sair para desistir): "
+    erro_anterior = False
+
     while True:
-        escolha = input("A sua escolha (pedra/papel/tesoura, sair para desistir): ").strip().lower()
+        escolha = input(mensagem).strip().lower()
+
         if escolha == "sair" or escolha in OPCOES:
+            if erro_anterior:
+                print("\033[2A\r\033[J", end="", flush=True)
+                print(f"{mensagem}{escolha}")
             return escolha
+
+        if erro_anterior:
+            print("\033[2A\r\033[J", end="", flush=True)
+        else:
+            print("\033[1A\r\033[J", end="", flush=True)
+
         print("Opção inválida. Escreva pedra, papel ou tesoura.")
+        erro_anterior = True
 
 
 def vencedor_ronda(jogador, computador):
@@ -71,6 +107,9 @@ def play():
 
         escolha_jogador = pedir_escolha()
         if escolha_jogador == "sair":
+            if ronda == 1:
+                return None
+
             print("Desistiu da partida.")
             detalhes = f"{vitorias_jogador}-{vitorias_computador}, desistiu na ronda {ronda}"
             return 0, "Desistência", detalhes

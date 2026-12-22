@@ -6,6 +6,7 @@ Funções usadas por vários módulos: leitura de dados, datas, texto e ecrã.
 import os                                          #Biblioteca "os": permite trabalhar com ficheiros e diretórios do sistema operativo
 import subprocess                                  #Biblioteca "subprocess": permite executar comandos da consola, como o "cls"
 import unicodedata                                 #Biblioteca "unicodedata": permite trabalhar com caracteres especiais, como acentos e cedilhas
+import shutil                                      #Biblioteca "shutil": permite copiar, mover e apagar ficheiros e diretórios
 from datetime import datetime
 
 FORMATO_DATA = "%H:%M:%S %d-%m-%Y"
@@ -26,32 +27,63 @@ CORES_RESULTADO = {"Vitória": VERDE, "Derrota": VERMELHO, "Desistência": AMARE
 
 
 # ---- Leitura validada ----
-def ler_inteiro(mensagem, minimo, maximo):
-    """Pede um número até ser inteiro e estar entre minimo e maximo."""
+def ler_inteiro(mensagem, minimo, maximo, numeros_tentados=None):
+    """Pede um número válido sem acumular erros nem mostrar entradas inválidas"""
+    erro_anterior = False
+
     while True:
+        entrada = input(mensagem)
         try:
-            valor = int(input(mensagem))
+            valor = int(entrada)
         except ValueError:
-            mostrar_erro("Tem de introduzir um número inteiro.")
-            continue
+            erro = "Tem de introduzir um número inteiro."
+        else:
+            if valor < minimo or valor > maximo:
+                erro = f"O número tem de estar entre {minimo} e {maximo}."
+            elif numeros_tentados is not None and valor in numeros_tentados:
+                erro = "Este número já foi tentado."
+            else:
+                erro = None
 
-        if valor < minimo or valor > maximo:
-            mostrar_erro(f"O número tem de estar entre {minimo} e {maximo}.")
-            continue
+        if erro_anterior:
+            # Apaga o erro anterior e a entrada acabada de introduzir
+            print("\033[3A\r\033[J", end="", flush=True)
+        elif erro is not None:
+            # Apaga a primeira entrada inválida
+            print("\033[1A\r\033[2K", end="", flush=True)
 
-        return valor
+        if erro is None:
+            if erro_anterior:
+                print(f"{mensagem}{entrada}")
+            return valor
+        # Mostra a tentativa sem o valor inválido
+        print(mensagem)
+        mostrar_erro(erro)
+        erro_anterior = True
 
 
 def ler_sim_nao(mensagem):
-    """Devolve True se a resposta for 's' e False se for 'n'."""
+    """Pede s ou n sem acumular perguntas ou erros."""
+    mensagem = mensagem.lstrip("\n")
+    erro_anterior = False
+
     while True:
         resposta = input(mensagem).strip().lower()
-        if resposta == "s":
-            return True
-        elif resposta == "n":
-            return False
-        mostrar_erro("Responda apenas com s ou n.")
 
+        if erro_anterior:
+            print("\033[2A\r\033[J", end="", flush=True)
+
+        elif resposta not in ("s", "n"):
+            print("\033[1A\r\033[J", end="", flush=True)
+
+        if resposta in ("s", "n"):
+            if erro_anterior:
+                print(f"{mensagem}{resposta}")
+
+            return resposta == "s"
+
+        mostrar_erro("Responda apenas com s ou n.")
+        erro_anterior = True
 
 def ler_palavras(nome_ficheiro):
     """Devolve as palavras de um ficheiro da pasta data (lista vazia se faltar)."""
@@ -102,8 +134,9 @@ def mostrar_erro(texto):
 
 def titulo(texto):
     """Mostra um título centrado entre traços."""
-    linha = f"| {texto} |".center(60, "—")     # centrar antes de colorir
-    print("\n" + colorir(linha, AZUL))
+    largura = shutil.get_terminal_size().columns
+    linha = f"| {texto} |".center(largura, "—")     # centrar antes de colorir
+    print("\n" + colorir(linha, AZUL) + "\n")
 
 
 def limpar_consola():

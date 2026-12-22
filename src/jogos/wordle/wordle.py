@@ -1,6 +1,6 @@
 """
 wordle.py
-Jogo escolhido pelo grupo: Wordle. As palavras vêm de data/wordle_words.txt.
+Jogo escolhido pelo grupo: Wordle. As palavras vêm de data/wordle_palavras.txt.
 O tabuleiro é uma matriz de 6 linhas (tentativas) por 5 colunas (letras).
 """
 
@@ -124,7 +124,7 @@ def play():
     """Joga UMA partida. Devolve pontuacao, resultado e detalhes (None se faltarem palavras)."""
     secreta = escolher_palavra()
     if secreta is None:
-        mostrar_erro("O ficheiro data/wordle_words.txt não existe ou não tem palavras de 5 letras.")
+        mostrar_erro("O ficheiro data/wordle_palavras.txt não existe ou não tem palavras de 5 letras.")
         return None
 
     tabuleiro = criar_tabuleiro()
@@ -132,6 +132,9 @@ def play():
     for i in range(TENTATIVAS):
         tentativa = ler_tentativa(i + 1)
         if tentativa is None:
+            if i == 0:
+                return None
+
             print(colorir(f"Desististe. A palavra era: {secreta}", AMARELO))
             return 0, "Desistência", secreta
 
