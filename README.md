@@ -12,7 +12,7 @@ Só é preciso ter o Python 3 instalado. O projeto usa apenas a biblioteca padr�
 2. Executar:
 
 ```
-python src/main.py
+python src/main.py ou py src/main.py
 ```
 
 Em Mac ou Linux pode ser necessário usar `python3`.
@@ -92,22 +92,6 @@ Para acrescentar palavras à Forca ou ao Wordle, basta escrever uma por linha no
 4. Em `data/jogos.json`, acrescentar o jogo com os campos `id`, `nome`, `descricao` e `modulo`.
 
 O resultado tem de ser `"Vitória"`, `"Derrota"` ou `"Desistência"`.
-
-## Notas de edição
-
-Para obter as alterações dos colegas (antes de começar a editar):
-
-```
-git pull
-```
-
-Para submeter alterações:
-
-```
-git add .
-git commit -m "mensagem curta"
-git push
-```
 
 ## Autores
 
