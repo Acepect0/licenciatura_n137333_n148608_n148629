@@ -55,7 +55,7 @@ def carregar_partidas(caminho):
     """Lê o CSV e devolve a lista de partidas. Cria o ficheiro se não existir."""
     partidas = []
     invalidas = 0
-    if not os.path.isfile(caminho):
+    if not os.path.isfile(caminho) or os.path.getsize(caminho) == 0:
         with open(caminho, "w", encoding="utf-8", newline="") as ficheiro:
             csv.writer(ficheiro).writerow(CABECALHO)
         return partidas

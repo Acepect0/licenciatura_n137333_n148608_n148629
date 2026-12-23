@@ -67,7 +67,7 @@ def ler_inteiro(mensagem, minimo, maximo, numeros_tentados=None, permitir_sair=F
 
 def ler_sim_nao(mensagem):
     """Pede S ou N sem acumular perguntas ou mensagens de erro"""
-    mensagem = mensagem.lstrip("\n") #
+    mensagem = mensagem.lstrip("\n") 
     erro_visivel = False
 
     while True:
