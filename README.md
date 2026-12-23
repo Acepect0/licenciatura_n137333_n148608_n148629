@@ -17,9 +17,9 @@ python src/main.py
 
 | Jogo | Pasta |
 |---|---|
-| Adivinha o Número | `src/jogos/adivinha_numero/` |
+| Adivinha o Número | `src/jogos/adivinha_o_numero/` |
 | Pedra, Papel ou Tesoura | `src/jogos/pedra_papel_tesoura/` |
-| Jogo da Forca | `src/jogos/forca/` |
+| Jogo da Forca | `src/jogos/jogo_da_forca/` |
 | Wordle (jogo escolhido) | `src/jogos/wordle/` |
 
 

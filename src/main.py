@@ -2,7 +2,6 @@
 Menu Principal do Projeto Final
 
 @description: menu inicial do projeto final da unidade curricular de Fundamentos de programação
-@version: 0.0.1v
 @author: Alexandre Rogado, nº137333 - Martim Soares, nº148608 - Rúben Gaspar, nº148629
 """
 
@@ -11,9 +10,7 @@ import os
 from catalogo import MODULOS, carregar_jogos
 from estatisticas import ranking, resumo
 from func_util import (VERMELHO,AMARELO, CORES_RESULTADO, PASTA_DADOS, VERDE, agora, colorir, esperar,
-                       ler_inteiro, ler_sim_nao, limpar_consola, mostrar_erro, novo_ecra, titulo)
-from historico import (Partida, carregar_partidas, filtrar_jogador, filtrar_jogo,
-                       guardar_partida, mostrar_partidas, proximo_id)
+                       ler_inteiro, ler_sim_nao, limpar_consola, mostrar_erro, novo_ecra)
 from jogador import Jogador, carregar_jogadores, guardar_jogadores, validar_nome
 from historico import (Partida, carregar_partidas, filtrar_jogador, filtrar_jogo,
                        guardar_partida, guardar_partidas, mostrar_partidas, proximo_id)
@@ -38,26 +35,32 @@ def mostrar_menu(nome, opcoes, texto_zero="Voltar"):
 def criar_jogador(jogadores):
     """Pede um nome válido e devolve o jogador novo, ou None se cancelar"""
     novo_ecra("NOVO JOGADOR")
-    erro_anterior = False
+
+    mensagem = "Nome de utilizador (3 a 20 caracteres, ENTER cancela): "
+    erro_visivel = False
 
     while True:
-        if erro_anterior:
-            print("\033[2A\r\033[2K", end="", flush=True)
+        nome = input(mensagem if not erro_visivel else "").strip()
 
-        nome = input("Nome de utilizador (3 a 20 caracteres, ENTER cancela): ").strip()
-
-        if erro_anterior:
-            print("\r\033[2K", end="", flush=True)
+        if erro_visivel:
+            print("\r\033[J", end="", flush=True)
 
         if nome == "":
             return None
 
         erro = validar_nome(jogadores, nome)
+
         if erro == "":
             break
 
+        print("\033[1A\r\033[J", end="", flush=True)
+        print(mensagem, end="", flush=True)
+
+        print("\033[s\n", end="", flush=True)
         mostrar_erro(erro)
-        erro_anterior = True
+        print("\033[u", end="", flush=True)
+
+        erro_visivel = True
 
     jogador = Jogador(nome, nome, agora(), agora())
     jogador.set_nome_apresentado(input("Nome a apresentar (ENTER = igual): "))
@@ -165,7 +168,7 @@ def jogar(modulo, jogador, partidas):
     """Joga e regista partidas até o jogador não querer mais."""
     while True:
         resposta = modulo.play()
-        if resposta is None:                 # o jogo não conseguiu arrancar
+        if resposta is None:  #Jogo indisponível ou cancelado antes da primeira jogada
             return
         pontuacao, resultado, detalhes = resposta
 
@@ -182,7 +185,7 @@ def jogar(modulo, jogador, partidas):
         print(f"Pontuação: {partida.get_pontuacao()}")
         print(f"Detalhes:  {partida.get_detalhes()}")
         print()
-        if not ler_sim_nao("Jogar outra vez? (s/n): "):
+        if not ler_sim_nao("Jogar outra vez? (S/N): "):
             return
         limpar_consola()
 
@@ -207,7 +210,7 @@ def menu_jogos(jogos, jogador, partidas):
                 novo_ecra("INSTRUÇÕES")
                 print(modulo.get_instructions())
 
-                if not ler_sim_nao("Jogar agora? (s/n): "):
+                if not ler_sim_nao("Jogar agora? (S/N): "):
                     continue
             
             limpar_consola()

@@ -85,7 +85,7 @@ def play():
     palavras = ler_palavras(FICHEIRO_PALAVRAS)     #Vai buscar a lista de palavras ao ficheiro da pasta data
     if len(palavras) == 0:                         #Se a lista estiver vazia, não é possível jogar
         mostrar_erro(f"O ficheiro data/{FICHEIRO_PALAVRAS} não existe ou está vazio.")
-        return pontuacao, resultado, f"{palavra}, {erros} erros"                              #Diz ao main.py que não houve partida
+        return None
 
     palavra = random.choice(palavras)              #Sorteia a palavra secreta
 
@@ -163,4 +163,9 @@ def play():
         resultado = "Derrota"
     print(f"\nPontuação final: {pontuacao} pontos")
 
-    return pontuacao, resultado, f"{palavra}, {erros} erros" #Devolve os dados ao main.py, que os guarda no histórico
+    unidade = "erro" 
+    if erros == 1:
+        unidade = "erro"
+    else:
+        unidade = "erros"
+    return pontuacao, resultado, f"{palavra}, {erros} {unidade}"
