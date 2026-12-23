@@ -27,10 +27,10 @@ def get_instructions():
     Depois de cada tentativa, cada letra recebe uma pista:
     - [A] a verde: a letra está no sítio certo;
     - (A) a amarelo: a letra existe, mas noutro sítio;
-    -  a  a cinzento: a letra não existe na palavra (ou já não existe mais vezes).
+    -  A  a cinzento: a letra não existe na palavra (ou já não existe mais vezes).
 
     FORMA DE INTERAÇÃO:
-    Escrever uma palavra de {LETRAS} letras. Escrever sair para desistir.
+    Escrever uma palavra de {LETRAS} letras. Escrever SAIR para desistir.
 
     CONDIÇÃO DE VITÓRIA / DERROTA:
     Vences ao acertar na palavra. Perdes ao esgotar as {TENTATIVAS} tentativas.
@@ -80,7 +80,7 @@ def preencher_linha(tabuleiro, linha, tentativa, pistas):
         elif pistas[coluna] == "A":
             tabuleiro[linha][coluna] = colorir(f"({letra.upper()})", AMARELO)
         else:
-            tabuleiro[linha][coluna] = colorir(f" {letra} ", CINZENTO)
+            tabuleiro[linha][coluna] = colorir(f" {letra.upper()} ", CINZENTO)
 
 
 def mostrar_tabuleiro(tabuleiro):
@@ -93,15 +93,37 @@ def mostrar_tabuleiro(tabuleiro):
         print()
 
 
-def ler_tentativa(numero):
-    """Pede uma palavra até ter 5 letras. Devolve None se o jogador desistir."""
+def ler_tentativa(numero, tabuleiro):
+    """Pede uma palavra válida sem acumular perguntas ou erros"""
+    mensagem = f"Tentativa {numero}/{TENTATIVAS} (SAIR para desistir): "
+    erro_visivel = False
+
+    print()
+
     while True:
-        palavra = sem_acentos(input(f"\nTentativa {numero}/{TENTATIVAS} (sair para desistir): ").strip().lower())
+        entrada = input(mensagem if not erro_visivel else "")
+
+        if erro_visivel:
+            print("\r\033[2K", end="", flush=True) #O código ANSI "\033[2K" apaga a linha atual, e "\r" volta ao início da linha
+
+        palavra = sem_acentos(entrada.strip().lower())
+
         if palavra == "sair":
             return None
+
         if len(palavra) == LETRAS and palavra.isalpha():
             return palavra
+
+        mostrar_tabuleiro(tabuleiro)
+        print()
+        print(mensagem, end="", flush=True)
+
+        # O código ANSI "\033[s" guarda a posição do cursor, e "\033[u" volta a essa posição
+        print("\033[s\n", end="", flush=True)
         mostrar_erro(f"Escreve uma palavra com {LETRAS} letras.")
+        print("\033[u", end="", flush=True)
+
+        erro_visivel = True
 
 
 def calcular_pontuacao(tentativas_usadas):
@@ -121,7 +143,9 @@ def escolher_palavra():
 
 
 def play():
-    """Joga UMA partida. Devolve pontuacao, resultado e detalhes (None se faltarem palavras)."""
+    """Joga uma partida e devolve (pontuacao, resultado, detalhes).
+        Devolve None se faltarem palavras ou se o jogador sair antes da primeira tentativa válida
+    """
     secreta = escolher_palavra()
     if secreta is None:
         mostrar_erro("O ficheiro data/wordle_palavras.txt não existe ou não tem palavras de 5 letras.")
@@ -130,7 +154,7 @@ def play():
     tabuleiro = criar_tabuleiro()
     mostrar_tabuleiro(tabuleiro)
     for i in range(TENTATIVAS):
-        tentativa = ler_tentativa(i + 1)
+        tentativa = ler_tentativa(i + 1, tabuleiro)
         if tentativa is None:
             if i == 0:
                 return None
@@ -142,8 +166,15 @@ def play():
         mostrar_tabuleiro(tabuleiro)
 
         if tentativa == secreta:
-            print(colorir(f"\nAcertaste em {i + 1} tentativa(s)!", VERDE))
-            return calcular_pontuacao(i + 1), "Vitória", f"{secreta}, {i + 1} tentativas"
+            quantidade = i + 1
+            unidade = "tentativa" 
+            if quantidade == 1:
+                unidade = "tentativa"
+            else:
+                unidade = "tentativas"
+
+            print(colorir(f"\nAcertaste em {quantidade} {unidade}!", VERDE))
+            return calcular_pontuacao(quantidade), "Vitória", f"{secreta}, {quantidade} {unidade}"
 
     print(colorir(f"\nEsgotaste as tentativas. A palavra era: {secreta}", VERMELHO))
     return 0, "Derrota", secreta

@@ -2,7 +2,7 @@
 # Regra de fim de partida: ganha quem chegar primeiro a 3 vitórias.
 
 import random  # necessário para o computador escolher ao acaso
-from func_util import VERDE, VERMELHO, colorir, titulo
+from func_util import VERDE, VERMELHO, colorir, titulo, mostrar_erro
 
 VITORIAS_PARA_GANHAR = 3   # constante (nome em maiúsculas)
 PONTOS_POR_VITORIA = 10
@@ -32,7 +32,7 @@ def get_instructions():
 
     FORMA DE INTERAÇÃO:
     Escreve pedra, papel ou tesoura para realizar a tua jogada.
-    Escreve sair para desistir da partida.
+    Escreve SAIR para desistir da partida.
 
     CONDIÇÃO DE VITÓRIA / DERROTA:
     Vences ao alcançar {VITORIAS_PARA_GANHAR} vitórias antes do computador.
@@ -48,26 +48,27 @@ def get_instructions():
 
 # ---- Funções auxiliares ----
 def pedir_escolha():
-    """Pede a jogada até ser válida. Devolve 'pedra', 'papel', 'tesoura' ou 'sair'"""
-    mensagem = "A sua escolha (pedra/papel/tesoura OU sair para desistir): "
-    erro_anterior = False
+    """Pede uma jogada válida sem acumular perguntas ou mensagens de erro"""
+    mensagem = "A sua escolha (pedra/papel/tesoura ou SAIR para desistir): "
+    erro_visivel = False
 
     while True:
-        escolha = input(mensagem).strip().lower()
+        escolha = input(mensagem if not erro_visivel else "").strip().lower()
 
-        if escolha == "sair" or escolha in OPCOES:
-            if erro_anterior:
-                print("\033[2A\r\033[J", end="", flush=True)
-                print(f"{mensagem}{escolha}")
+        if erro_visivel:
+            print("\r\033[J", end="", flush=True)
+
+        if escolha == "sair" or escolha == "SAIR" or escolha == "Sair" or escolha == "S" or escolha == "s" or escolha in OPCOES:
             return escolha
 
-        if erro_anterior:
-            print("\033[2A\r\033[J", end="", flush=True)
-        else:
-            print("\033[1A\r\033[J", end="", flush=True)
+        print("\033[1A\r\033[J", end="", flush=True)
+        print(mensagem, end="", flush=True)
 
-        print("Opção inválida. Escreva pedra, papel ou tesoura.")
-        erro_anterior = True
+        print("\033[s\n", end="", flush=True)
+        mostrar_erro("Opção inválida. Escreva pedra, papel, tesoura ou SAIR.")
+        print("\033[u", end="", flush=True)
+
+        erro_visivel = True
 
 
 def vencedor_ronda(jogador, computador):
@@ -106,7 +107,7 @@ def play():
               f"Vitórias do computador: {vitorias_computador} | Empates: {empates}")
 
         escolha_jogador = pedir_escolha()
-        if escolha_jogador == "sair":
+        if escolha_jogador == "sair" or escolha_jogador == "SAIR" or escolha_jogador == "Sair" or escolha_jogador == "S" or escolha_jogador == "s":
             if ronda == 1:
                 return None
 

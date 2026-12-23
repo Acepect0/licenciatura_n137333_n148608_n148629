@@ -6,8 +6,7 @@ Interface comum da plataforma (RF9): get_name(), get_instructions(), play()
 
 import random   # biblioteca padrão: gera o número secreto ao acaso
 
-from func_util import ler_inteiro, titulo
-from func_util import novo_ecra
+from func_util import ler_inteiro, novo_ecra
 
 # ---- Constantes (maiúsculas = valores fixos, aula 2) ----
 MAX_TENTATIVAS = 10                                  # limite de tentativas por partida (condição de derrota)
@@ -26,24 +25,24 @@ def get_name():
 def get_instructions():
     return """
     OBJETIVO:
-    Adivinhar o número escolhido pelo computador aleatóriamente.
+    Adivinhar o número escolhido aleatoriamente pelo computador.
 
     REGRAS:
-    - Dependendo da dificuldade escolhida, o computador irá escolher um número denro do intervalo escolhido.
-    - O jogador tenta adivinhar o número escolhido no menor número de tenativas possíveis.
-    - A cada tentaiva, o computador dirá se o número é maior, menor ou igual ao escolhido.
+    - Dependendo da dificuldade escolhida, o computador seleciona um número dentro do intervalo definido.
+    - O jogador tenta descobrir o número secreto no menor número de tentativas possível.
+    - Após cada tentativa válida, o computador indica se o número secreto é maior ou menor do que o número introduzido.
 
     FORMA DE INTERAÇÃO:
-    Utilizar o teclado para introduzir números dentro do intervalo escolhido.
+    Utilizar o teclado para introduzir números dentro do intervalo escolhido e pressionar ENTER.
 
     CONDIÇÃO DE VITÓRIA:
-    Vence quem adivinhar o número secreto no menor número de tentativas possiveis
+    O jogador vence se descobrir o número secreto em até 10 tentativas.
 
     CONDIÇÃO DE DERROTA:
-    O jogador perde quando esgota as 10 tentativas dadas para adivinhar o número.
+    O jogador perde quando esgota as 10 tentativas sem descobrir o número.
 
     PONTUAÇÃO:
-    A pontuação depende do número de tentativas utilizadas, isto é, quanto menos tentativas utilizadas maior será a pontuação.
+    Quanto menos tentativas forem utilizadas, maior será a pontuação.
     Fórmula: (10 - tentativas usadas + 1) x multiplicador da dificuldade (Fácil x1, Médio x2, Difícil x3).
     Se perder, a pontuação é 0.
     """
@@ -71,8 +70,8 @@ class AdivinhaONumero:
 
     # ---- Entrada do jogador ----
     def ler_tentativa(self, numeros_tentados):
-        """Pede um número válido ou permite desistir com 0."""
-        return ler_inteiro(f"Tentativa {self.__tentativas + 1}/{MAX_TENTATIVAS} (1 a {self.__limite}, 0 para sair): ",0,self.__limite,numeros_tentados)
+        """Pede um número válido ou SAIR"""
+        return ler_inteiro(f"Tentativa {self.__tentativas + 1}/{MAX_TENTATIVAS} (1 a {self.__limite}, SAIR para desistir): ",1, self.__limite, numeros_tentados, permitir_sair=True)
     
     # ---- Lógica de uma tentativa ----
     def verificar(self, valor):
@@ -140,18 +139,6 @@ def escolher_dificuldade():
     _, limite, multiplicador = DIFICULDADES[escolha]
     return limite, multiplicador
 
-
-def perguntar_repetir():
-    """Pergunta se quer jogar outra vez. Devolve True (s) ou False (n), validado."""
-    while True:                                                  # repete até responder s ou n
-        resposta = input("\nJogar outra vez? (s/n): ").strip().lower()
-        if resposta == "s":
-            return True
-        elif resposta == "n":
-            return False
-        print("Responda apenas com s ou n.")
-
-
 def play():
     """
     Ponto de entrada chamado pela plataforma (RF5).
@@ -163,7 +150,7 @@ def play():
     if escolha is None:
         return None
     limite, multiplicador = escolha
-    partida = AdivinhaONumero(limite, multiplicador)         # 2. partida nova (número secreto novo)
+    partida = AdivinhaONumero(limite, multiplicador)         #Cria uma partida com um novo número secreto 
     novo_ecra("ADIVINHA O NÚMERO")
     estado = partida.jogar()
 
