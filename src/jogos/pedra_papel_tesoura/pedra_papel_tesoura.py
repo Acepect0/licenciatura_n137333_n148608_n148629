@@ -58,7 +58,7 @@ def pedir_escolha():
         if erro_visivel:
             print("\r\033[J", end="", flush=True)
 
-        if escolha == "sair" or escolha == "SAIR" or escolha == "Sair" or escolha == "S" or escolha == "s" or escolha in OPCOES:
+        if escolha in ("s", "sair") or escolha in OPCOES:
             return escolha
 
         print("\033[1A\r\033[J", end="", flush=True)
@@ -107,7 +107,7 @@ def play():
               f"Vitórias do computador: {vitorias_computador} | Empates: {empates}")
 
         escolha_jogador = pedir_escolha()
-        if escolha_jogador == "sair" or escolha_jogador == "SAIR" or escolha_jogador == "Sair" or escolha_jogador == "S" or escolha_jogador == "s":
+        if escolha_jogador in ("s", "sair"):
             if ronda == 1:
                 return None
 

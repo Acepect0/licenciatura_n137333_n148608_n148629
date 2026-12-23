@@ -123,7 +123,7 @@ def play():
         
         elif entrada.startswith("@"):              #Se começar por @, o jogador está a arriscar a palavra inteira
             palpite = entrada.replace("@", "", 1).replace(" ", "") #Remove espaços caso o jogador escreva "@ palavra" ou "@pal avra"
-            if palpite == "":
+            if not palpite.replace("-", "").isalpha():  #Se o palpite, após retirar os hífens, não contiver apenas letras
                 mensagem = colorir("➤ Hmmm... Escreve o teu palpite OU tenta novamente uma letra.", AMARELO)
             elif palpite == sem_acentos(palavra):  #Se o palpite for igual à palavra (sem acentos), acertou
                 pontuacao = pontuacao + calcular_bonus(palavra, letras_certas)
